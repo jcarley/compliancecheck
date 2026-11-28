@@ -11,6 +11,18 @@
       "manager_id": "60cc1c68-17e0-45c5-b807-24c32d277012"
     },
     {
+      "id": "eac71669-4471-4b01-b464-d3ba7c95e081",
+      "name": "Henry",
+      "employee_type": "qa",
+      "manager_id": "60cc1c68-17e0-45c5-b807-24c32d277012"
+    },
+    {
+      "id": "f104ebc9-81c1-40d4-94d3-3ad8500ac05e",
+      "name": "John",
+      "employee_type": "developer",
+      "manager_id": "60cc1c68-17e0-45c5-b807-24c32d277012"
+    },
+    {
       "id": "60cc1c68-17e0-45c5-b807-24c32d277012",
       "name": "Bob",
       "employee_type": "manager",
@@ -22,7 +34,25 @@
       "id": "33a340e6-38c5-4b94-8378-00fa54db1065",
       "employee_id": "849b3ce6-d670-4096-87fe-e1eda8d3904d",
       "operating_system": "macos",
-      "version": "10.5"
+      "version": "12.5"
+    },
+    {
+      "id": "18cb4ae0-86ca-4a1d-9714-26e16ee1c546",
+      "employee_id": "60cc1c68-17e0-45c5-b807-24c32d277012",
+      "operating_system": "macos",
+      "version": "12.5"
+    },
+    {
+      "id": "900d5d14-24a3-47c0-adbf-e16e3394dc05",
+      "employee_id": "eac71669-4471-4b01-b464-d3ba7c95e081",
+      "operating_system": "macos",
+      "version": "12.5"
+    },
+    {
+      "id": "7cc80068-bae1-4139-bcdb-7feaccedfb4f",
+      "employee_id": "f104ebc9-81c1-40d4-94d3-3ad8500ac05e",
+      "operating_system": "macos",
+      "version": "12.5"
     }
   ]
 }

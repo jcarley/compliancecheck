@@ -7,6 +7,7 @@ use crate::policies::Policy;
 
 use anyhow::{Context, Result};
 use std::error::Error;
+use std::{env, process};
 use std::{fs, path::Path};
 
 fn load(path: &Path) -> Result<Core> {
@@ -16,8 +17,19 @@ fn load(path: &Path) -> Result<Core> {
     serde_json::from_str(&contents).with_context(|| format!("failed to parse {}", path.display()))
 }
 
+//
+// Usage: compliancecheck <data_file>
+//
 fn main() -> Result<(), Box<dyn Error>> {
-    let core: Core = load(Path::new("data.json"))?;
+    let data_file = match env::args().nth(1) {
+        Some(arg) => arg,
+        None => {
+            eprintln!("Error: expected data file");
+            process::exit(1);
+        }
+    };
+
+    let core: Core = load(Path::new(&data_file))?;
 
     let policy = Policy::new(vec![
         checks::manager_has_no_less_than_three_employees_check,
