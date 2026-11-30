@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::models::Core;
 
 use anyhow::Result;
@@ -29,12 +31,14 @@ impl Policy {
 pub struct PolicyResult {
     pub company: String,
     pub failing_checks: Vec<String>,
+    pub check_meta_data: HashMap<String, String>,
 }
 
 impl PolicyResult {
     pub fn new(c: String) -> Self {
         PolicyResult {
             company: c,
+            check_meta_data: HashMap::new(),
             ..Default::default()
         }
     }

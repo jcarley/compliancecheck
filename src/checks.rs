@@ -2,11 +2,14 @@ use crate::models::{Core, Version};
 use crate::policies::PolicyResult;
 
 use anyhow::Result;
+use std::time;
 
 pub fn manager_has_no_less_than_three_employees_check(
     core: &Core,
     result: &mut PolicyResult,
 ) -> Result<()> {
+    let start = time::Instant::now();
+
     for manager in core
         .employees
         .iter()
@@ -14,9 +17,8 @@ pub fn manager_has_no_less_than_three_employees_check(
     {
         let reports = core
             .employees
-            .iter()
-            .filter(|e| e.manager_id.as_deref() == Some(manager.id.as_str()))
-            .count();
+            .search(Core::BY_MANAGER, &manager.id)
+            .map_or(0, |v| v.len());
 
         if reports < 3 {
             result.failing_checks.push(format!(
@@ -26,16 +28,25 @@ pub fn manager_has_no_less_than_three_employees_check(
         }
     }
 
+    let finish = time::Instant::now();
+    let elapsed = finish.duration_since(start);
+
+    result.check_meta_data.insert(
+        "manager_has_no_less_than_three_employees_check".to_string(),
+        format!("{}ms", elapsed.as_millis()),
+    );
+
     Ok(())
 }
 
 pub fn every_employee_has_a_device_check(core: &Core, result: &mut PolicyResult) -> Result<()> {
+    let start = time::Instant::now();
+
     for employee in core.employees.iter() {
         let devices = core
             .devices
-            .iter()
-            .filter(|d| d.employee_id == employee.id)
-            .count();
+            .search(Core::BY_EMPLOYEE, &employee.id)
+            .map_or(0, |v| v.len());
 
         if devices == 0 {
             result.failing_checks.push(format!(
@@ -45,14 +56,28 @@ pub fn every_employee_has_a_device_check(core: &Core, result: &mut PolicyResult)
         }
     }
 
+    let finish = time::Instant::now();
+    let elapsed = finish.duration_since(start);
+
+    result.check_meta_data.insert(
+        "every_employee_has_a_device_check".to_string(),
+        format!("{}ms", elapsed.as_millis()),
+    );
+
     Ok(())
 }
 
 const MINIMUM_MACOS_VERSION: Version = Version::new(11, 5, 0);
 
 pub fn minimum_device_version_check(core: &Core, result: &mut PolicyResult) -> Result<()> {
+    let start = time::Instant::now();
+
     for device in core.devices.iter() {
-        match core.employees.iter().find(|e| e.id == device.employee_id) {
+        match core
+            .employees
+            .search(Core::EMPLOYEE_ID, &device.employee_id)
+            .and_then(|v| v.first().copied())
+        {
             Some(e) => {
                 if !device.operating_system.eq_ignore_ascii_case("macos") {
                     continue;
@@ -83,5 +108,12 @@ pub fn minimum_device_version_check(core: &Core, result: &mut PolicyResult) -> R
         };
     }
 
+    let finish = time::Instant::now();
+    let elapsed = finish.duration_since(start);
+
+    result.check_meta_data.insert(
+        "minimum_device_version_check".to_string(),
+        format!("{}ms", elapsed.as_millis()),
+    );
     Ok(())
 }

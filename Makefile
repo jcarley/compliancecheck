@@ -1,4 +1,7 @@
 
+build:
+	cargo build
+
 clean:
 	rm -rf target/release
 

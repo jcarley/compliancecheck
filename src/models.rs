@@ -1,12 +1,85 @@
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::fmt;
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Table<T> {
+    items: Vec<T>,
+
+    #[serde(skip)]
+    indexes: BTreeMap<&'static str, Index>,
+}
+
+impl<T> Table<T> {
+    pub fn add_index(&mut self, name: &'static str, key: impl Fn(&T) -> Option<&str>) {
+        let mut index = Index::default();
+        for (i, item) in self.items.iter().enumerate() {
+            if let Some(k) = key(item) {
+                _ = index.insert(k, i);
+            }
+        }
+        self.indexes.insert(name, index);
+    }
+
+    pub fn search(&self, index: &str, id: &str) -> Option<Vec<&T>> {
+        let position = self.indexes.get(index)?.filter(id)?;
+        Some(position.iter().map(|&i| &self.items[i]).collect())
+    }
+}
+
+// keys `core.employees.iter()` etc. working
+impl<T> std::ops::Deref for Table<T> {
+    type Target = [T];
+    fn deref(&self) -> &[T] {
+        &self.items
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct Index {
+    index: BTreeMap<String, Vec<usize>>,
+}
+
+impl Index {
+    pub fn insert(&mut self, key: &str, value: usize) -> Result<()> {
+        self.index.entry(key.to_string()).or_default().push(value);
+
+        Ok(())
+    }
+
+    pub fn filter(&self, key: &str) -> Option<&Vec<usize>> {
+        self.index.get(key)
+    }
+}
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Core {
     pub company: Company,
-    pub employees: Vec<Employee>,
-    pub devices: Vec<Device>,
+    pub employees: Table<Employee>,
+    pub devices: Table<Device>,
+}
+
+impl Core {
+    pub const EMPLOYEE_ID: &str = "employee_id";
+    pub const BY_MANAGER: &str = "manager_id";
+    pub const DEVICE_ID: &str = "device_id";
+    pub const BY_EMPLOYEE: &str = "device_by_employee_id";
+
+    pub fn build_indexes(&mut self) -> Result<()> {
+        self.employees
+            .add_index(Self::EMPLOYEE_ID, |e| Some(e.id.as_str()));
+        self.employees
+            .add_index(Self::BY_MANAGER, |e| e.manager_id.as_deref());
+
+        self.devices
+            .add_index(Self::DEVICE_ID, |d| Some(d.id.as_str()));
+        self.devices
+            .add_index(Self::BY_EMPLOYEE, |d| Some(d.employee_id.as_str()));
+
+        Ok(())
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -15,7 +88,7 @@ pub struct Company {
     pub name: String,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Employee {
     pub id: String,
     pub name: String,
@@ -23,7 +96,7 @@ pub struct Employee {
     pub manager_id: Option<String>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Device {
     pub id: String,
     pub employee_id: String,

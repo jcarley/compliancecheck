@@ -65,7 +65,7 @@ class Generator:
         }
 
     def new_id(self):
-        return str(uuid.UUID(int=self.rng.getrandbits(128), version=4))
+        return str(uuid.uuid7())
 
     def name(self):
         return f"{self.rng.choice(FIRST_NAMES)} {self.rng.choice(LAST_NAMES)}"

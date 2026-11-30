@@ -29,12 +29,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     };
 
-    let core: Core = load(Path::new(&data_file))?;
+    let mut core: Core = load(Path::new(&data_file))?;
+    core.build_indexes()?;
 
     let policy = Policy::new(vec![
         checks::manager_has_no_less_than_three_employees_check,
-        checks::every_employee_has_a_device_check,
         checks::minimum_device_version_check,
+        checks::every_employee_has_a_device_check,
     ]);
     let policy_result = policy.check(core)?;
 
@@ -44,6 +45,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     if !policy_result.success() {
         for msg in policy_result.failing_checks {
             println!("- {msg}");
+        }
+
+        for (k, v) in policy_result.check_meta_data.iter() {
+            println!("{}: {}", k, v);
         }
     }
 
